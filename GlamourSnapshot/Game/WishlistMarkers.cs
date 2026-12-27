@@ -21,6 +21,7 @@ internal sealed unsafe class WishlistMarkers
     private HashSet<uint> wished = [];
     private HashSet<string> wishedNames = new(StringComparer.OrdinalIgnoreCase);
     private List<(uint Id, string Name, Gear Gear)> wishPieces = [];
+    private object? flaggedSource;
     private string lastProblem = "";
 
     public WishlistMarkers(Plugin plugin)
@@ -91,17 +92,21 @@ internal sealed unsafe class WishlistMarkers
         try
         {
             var wishes = plugin.Database.Wishes();
-            if (!ReferenceEquals(wishes, source))
+            var flagged = plugin.Database.FlaggedItems();
+            if (!ReferenceEquals(wishes, source) || !ReferenceEquals(flagged, flaggedSource))
             {
                 source = wishes;
-                wished = wishes.Select(w => ItemResolver.Normalise(w.ItemId)).ToHashSet();
-                wishPieces = wishes
-                    .Select(w => plugin.Resolver.Wearable(w.ItemId))
+                flaggedSource = flagged;
+                // Items flagged from a glam are marked exactly like wish list items.
+                var ids = wishes.Select(w => w.ItemId).Concat(flagged).Distinct().ToList();
+                wished = ids.Select(ItemResolver.Normalise).ToHashSet();
+                wishPieces = ids
+                    .Select(i => plugin.Resolver.Wearable(i))
                     .OfType<GearInfo>()
                     .Select(g => (g.ItemId, CleanText(g.Name), g.Gear))
                     .ToList();
-                wishedNames = wishes
-                    .Select(w => plugin.Resolver.Wearable(w.ItemId)?.Name)
+                wishedNames = ids
+                    .Select(i => plugin.Resolver.Wearable(i)?.Name)
                     .OfType<string>()
                     .Select(CleanText)
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -172,6 +177,10 @@ internal sealed unsafe class WishlistMarkers
                 ? row.Right
                 : hit.Clip is { } list ? list.Right - 18 * scale : bounds.Right - 30 * scale;
             var at = new Vector2(edge - size - 4 * scale, text.CenterY - size / 2);
+
+            // Vendor rows end in a status such as Owned or Available, so the dot goes on the corner of the item's icon.
+            if (name != "ItemSearch")
+                at = new Vector2(text.X - 5 * scale - size / 2, text.CenterY - 11 * scale - size / 2);
 
             Dot(at, size);
         }

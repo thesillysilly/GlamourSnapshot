@@ -263,6 +263,8 @@ public sealed class MainWindow : Window
             plugin.Database.SetFavorite(0, s.Id, !s.Favorite);
         Tooltip("Pins this glam to the top of the list.");
         ImGui.SameLine();
+        Ui.FlagButton(plugin, 0, s.Id, () => s.Pieces.Select(p => plugin.Resolver.Find(p) is { Count: > 0 } m ? m[0].ItemId : 0u));
+        ImGui.SameLine();
         if (ImGui.Button("Retake photo"))
         {
             var player = plugin.FindPlayer(s.CharacterName, s.World);

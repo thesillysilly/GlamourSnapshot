@@ -150,6 +150,21 @@ internal static class Ui
         return clicked;
     }
 
+    /// <summary>Flags a glam's items with the same red dot the wish list uses in loot, Market board and vendor windows. Lit while flagged.</summary>
+    public static void FlagButton(Plugin plugin, int kind, int id, Func<IEnumerable<uint>> items)
+    {
+        var count = plugin.Database.FlagCount(kind, id);
+        var on = count > 0;
+        if (on)
+            ImGui.PushStyleColor(ImGuiCol.Button, With(Accent, 0.60f));
+        if (ImGui.Button(on ? $"Flagging {count} item{(count == 1 ? "" : "s")}##flag" : "Flag items##flag"))
+            plugin.Database.SetFlags(kind, id, on ? [] : items());
+        if (on)
+            ImGui.PopStyleColor();
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Marks this glam's items with a red dot in the loot window, Market board and vendors,\nthe same as wish list items. Click again to stop.");
+    }
+
     /// <summary>Width left inside the card being drawn, from the cursor to its padded right edge.</summary>
     public static float CardWidth() => MathF.Max(40 * S, cardRight - ImGui.GetCursorScreenPos().X);
 

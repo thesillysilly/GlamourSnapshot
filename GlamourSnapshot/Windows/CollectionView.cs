@@ -255,6 +255,8 @@ public sealed class CollectionView : IDisposable
             plugin.Database.SetFavorite(1, glam.Id, !glam.Favorite);
         Tooltip("Pins this outfit to the top of the list.");
         ImGui.SameLine();
+        Ui.FlagButton(plugin, 1, glam.Id, () => rows.Select(r => r.Item?.ItemId ?? 0u));
+        ImGui.SameLine();
         ImGui.BeginDisabled(glam.Url.Length == 0);
         if (ImGui.Button("Copy link"))
             ImGui.SetClipboardText(glam.Url);

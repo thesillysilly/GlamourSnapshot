@@ -195,6 +195,8 @@ internal sealed unsafe class MyGlamsView(Plugin plugin)
         if (ImGui.Button(glam.Favorite ? "Unfavorite" : "Favorite"))
             plugin.Database.SetFavorite(2, glam.Id, !glam.Favorite);
         ImGui.SameLine();
+        Ui.FlagButton(plugin, 2, glam.Id, () => glam.Pieces.Select(p => p.ItemId));
+        ImGui.SameLine();
         if (ImGui.Button("Copy list"))
             ImGui.SetClipboardText(string.Join("\n", glam.Pieces.Select(PieceText)));
         ImGui.SameLine();

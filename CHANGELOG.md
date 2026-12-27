@@ -3,6 +3,16 @@
 All notable changes to Glamour Snapshot. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/): a major number for big updates, a minor number for new small features, and the last number for bug fixes.
 
+## [1.6.1] - 2026-12-27
+
+### Fixed
+- In vendor windows the red dot sat on top of the Owned or Available text at the end of the row. It now sits on the corner of the item's icon.
+
+## [1.6.0] - 2026-12-27
+
+### Added
+- A Flag items button in the header of every glam (Snapped glams, Eorzea collection, My glams). It marks that glam's items with the same red dot as the wish list in the loot window, Market board and vendors, without adding them to the wish list. Flags are kept between sessions.
+
 ## [1.5.0] - 2026-12-27
 
 ### Changed

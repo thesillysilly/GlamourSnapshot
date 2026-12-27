@@ -47,6 +47,7 @@ public sealed class Database : IDisposable
         db.Execute(
             "CREATE TABLE IF NOT EXISTS mine (Id integer primary key autoincrement not null, Name varchar, Note varchar, " +
             "Source varchar, SavedAtTicks bigint, PiecesJson varchar)");
+        db.Execute("CREATE TABLE IF NOT EXISTS flagged (Kind integer not null, Id integer not null, ItemId integer not null, primary key (Kind, Id, ItemId))");
         db.Execute("CREATE TABLE IF NOT EXISTS favorites (Kind integer not null, Id integer not null, primary key (Kind, Id))");
         db.Execute("CREATE TABLE IF NOT EXISTS settings (Key varchar primary key not null, Value varchar)");
         db.Execute("CREATE TABLE IF NOT EXISTS ownership_cache (Place integer primary key not null, SavedTicks bigint, ItemIds varchar)");
@@ -170,6 +171,46 @@ public sealed class Database : IDisposable
         }
     }
 
+    private List<(int Kind, int Id, uint ItemId)>? flags;
+    private HashSet<uint>? flaggedItems;
+
+    private List<(int Kind, int Id, uint ItemId)> Flags()
+    {
+        if (flags != null)
+            return flags;
+        var json = db.ExecuteScalar<string>("SELECT json_group_array(json_object('Kind', Kind, 'Id', Id, 'ItemId', ItemId)) FROM flagged") ?? "[]";
+        using var doc = JsonDocument.Parse(json);
+        return flags = doc.RootElement.EnumerateArray()
+            .Select(e => (e.GetProperty("Kind").GetInt32(), e.GetProperty("Id").GetInt32(), e.GetProperty("ItemId").GetUInt32())).ToList();
+    }
+
+    /// <summary>Every item flagged from a glam. The same set object is returned until a flag changes.</summary>
+    public HashSet<uint> FlaggedItems()
+    {
+        lock (gate)
+            return flaggedItems ??= Flags().Select(f => f.ItemId).ToHashSet();
+    }
+
+    /// <summary>How many items of this glam are flagged. 0 means it is not flagged.</summary>
+    public int FlagCount(int kind, int id)
+    {
+        lock (gate)
+            return Flags().Count(f => f.Kind == kind && f.Id == id);
+    }
+
+    /// <summary>Flags the given items for a glam, or clears them when the list is empty.</summary>
+    public void SetFlags(int kind, int id, IEnumerable<uint> items)
+    {
+        lock (gate)
+        {
+            db.Execute("DELETE FROM flagged WHERE Kind = ? AND Id = ?", kind, id);
+            foreach (var item in items.Where(i => i != 0).Distinct())
+                db.Execute("INSERT OR IGNORE INTO flagged (Kind, Id, ItemId) VALUES (?, ?, ?)", kind, id, (int)item);
+            flags = null;
+            flaggedItems = null;
+        }
+    }
+
     /// <summary>The pinned glams: kind 0 is a snapped glam, kind 1 an Eorzea Collection outfit. Call inside the lock.</summary>
     private HashSet<(int Kind, int Id)> Favorites()
     {
@@ -249,6 +290,7 @@ public sealed class Database : IDisposable
     {
         Execute("DELETE FROM mine WHERE Id = ?", id);
         SetFavorite(2, id, false);
+        SetFlags(2, id, []);
     }
 
     public void SetImportNote(int id, string note) => Execute("UPDATE imports SET Note = ? WHERE Id = ?", note, id);
@@ -333,6 +375,7 @@ public sealed class Database : IDisposable
     {
         Execute("DELETE FROM imports WHERE Id = ?", id);
         SetFavorite(1, id, false);
+        SetFlags(1, id, []);
     }
 
     public void SetNote(int id, string note) => Execute("UPDATE snapshots SET Note = ? WHERE Id = ?", note, id);
@@ -343,6 +386,7 @@ public sealed class Database : IDisposable
     {
         Execute("DELETE FROM snapshots WHERE Id = ?", id);
         SetFavorite(0, id, false);
+        SetFlags(0, id, []);
     }
 
     private void Execute(string sql, params object[] args)
