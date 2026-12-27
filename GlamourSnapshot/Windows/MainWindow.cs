@@ -161,7 +161,9 @@ public sealed class MainWindow : Window
             ImGui.EndTabItem();
         }
 
-        if (ImGui.BeginTabItem("My glams"))
+        var openMine = plugin.MyGlams.OpenRequested;
+        plugin.MyGlams.OpenRequested = false;
+        if (ImGui.BeginTabItem("My glams", openMine ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None))
         {
             plugin.MyGlams.Draw();
             ImGui.EndTabItem();
@@ -262,6 +264,17 @@ public sealed class MainWindow : Window
         if (ImGui.Button(s.Favorite ? "Unfavorite" : "Favorite"))
             plugin.Database.SetFavorite(0, s.Id, !s.Favorite);
         Tooltip("Pins this glam to the top of the list.");
+        ImGui.SameLine();
+        if (ImGui.Button("Copy to My glams"))
+        {
+            var found = s.Pieces.Select(p => (Piece: p, Item: plugin.Resolver.Find(p) is { Count: > 0 } m ? m[0].ItemId : 0u)).ToList();
+            var items = found.Where(f => f.Item != 0 && plugin.Resolver.Wearable(f.Item) != null)
+                .Select(f => (plugin.Resolver.Wearable(f.Item)!.Gear, f.Item, f.Piece.Dye1, f.Piece.Dye2)).ToList();
+            plugin.MyGlams.AddCopy(s.CharacterName, "Copied from a snapped glam", items);
+            status = items.Count == found.Count ? "" : $"Copied. {found.Count - items.Count} piece(s) with no known item were left out.";
+        }
+
+        Tooltip("Saves a copy of this glam in My glams, with the same name, so you can swap items and dyes by hand.");
         ImGui.SameLine();
         Ui.FlagButton(plugin, 0, s.Id, () => s.Pieces.Select(p => plugin.Resolver.Find(p) is { Count: > 0 } m ? m[0].ItemId : 0u));
         ImGui.SameLine();

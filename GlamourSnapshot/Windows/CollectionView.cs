@@ -255,6 +255,16 @@ public sealed class CollectionView : IDisposable
             plugin.Database.SetFavorite(1, glam.Id, !glam.Favorite);
         Tooltip("Pins this outfit to the top of the list.");
         ImGui.SameLine();
+        if (ImGui.Button("Copy to My glams"))
+        {
+            var items = rows.Where(r => r.Item != null).Select(r => (r.Item!.Gear, r.Item.ItemId, r.Dye1, r.Dye2)).ToList();
+            plugin.MyGlams.AddCopy(glam.Title, "Copied from Eorzea collection", items);
+            if (items.Count != rows.Count)
+                Log($"Copied. {rows.Count - items.Count} piece(s) not found in game data were left out.");
+        }
+
+        Tooltip("Saves a copy of this outfit in My glams, with the same name, so you can swap items and dyes by hand.");
+        ImGui.SameLine();
         Ui.FlagButton(plugin, 1, glam.Id, () => rows.Select(r => r.Item?.ItemId ?? 0u));
         ImGui.SameLine();
         ImGui.BeginDisabled(glam.Url.Length == 0);

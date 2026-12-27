@@ -3,6 +3,11 @@
 All notable changes to Glamour Snapshot. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/): a major number for big updates, a minor number for new small features, and the last number for bug fixes.
 
+## [1.7.0] - 2026-12-27
+
+### Added
+- A Copy to My glams button on every glam in Snapped glams and Eorzea collection. It saves a copy under the same name, with items and dyes, and opens it in My glams so you can swap pieces by hand.
+
 ## [1.6.1] - 2026-12-27
 
 ### Fixed

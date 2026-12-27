@@ -520,6 +520,29 @@ internal sealed unsafe class MyGlamsView(Plugin plugin)
         _ => source,
     };
 
+    /// <summary>Set when a glam was just copied here, so the window can switch to this tab once.</summary>
+    public bool OpenRequested { get; set; }
+
+    /// <summary>Saves a copy of another glam as a glam of your own, under the same name, and selects it.</summary>
+    public void AddCopy(string name, string source, IEnumerable<(Gear Gear, uint ItemId, byte Dye1, byte Dye2)> pieces)
+    {
+        var rings = 0;
+        var list = new List<MyPiece>();
+        foreach (var (gear, itemId, dye1, dye2) in pieces)
+        {
+            var slot = gear == Gear.Ring ? (rings++ == 0 ? Slot.RightRing : Slot.LeftRing) : (Slot)(int)gear;
+            if (rings > 2 || list.Any(p => p.Slot == slot))
+                continue;
+            list.Add(new MyPiece { Slot = slot, ItemId = itemId, Dye1 = dye1, Dye2 = dye2 });
+        }
+
+        var saved = plugin.Database.AddMine(new MyGlam { Name = name, Source = source, SavedAtUtc = DateTime.UtcNow, Pieces = list });
+        selectedId = saved.Id;
+        draft = null;
+        search = "";
+        OpenRequested = true;
+    }
+
     private static Gear GearOf(Slot slot) => slot switch
     {
         Slot.MainHand => Gear.MainHand,
