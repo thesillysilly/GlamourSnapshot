@@ -21,6 +21,7 @@ internal sealed unsafe class MyGlamsView(Plugin plugin)
         Slot.Ears, Slot.Neck, Slot.Wrists, Slot.RightRing, Slot.LeftRing,
     ];
 
+    private readonly ShopsPanel shops = new(plugin);
     private string search = "";
     private string name = "";
     private string note = "";
@@ -47,7 +48,9 @@ internal sealed unsafe class MyGlamsView(Plugin plugin)
     private static string[] SourceNames { get; } =
         ["Current", "Fitting room", .. Enumerable.Range(1, LookReader.PlateCount).Select(i => $"Plate {i}")];
 
-    public void Draw()
+    public void Draw() => shops.Draw(DrawContent);
+
+    private void DrawContent()
     {
         var all = plugin.Database.MyGlams();
         var scale = ImGuiHelpers.GlobalScale;
@@ -76,16 +79,12 @@ internal sealed unsafe class MyGlamsView(Plugin plugin)
             {
                 var found = search.Length == 0 ? null : glam.Pieces.Select(p => plugin.Resolver.Wearable(p.ItemId)?.Name)
                     .FirstOrDefault(n => n != null && n.Contains(search, StringComparison.OrdinalIgnoreCase));
-                var label = $"{glam.Name}\n{glam.Pieces.Count} pieces  {glam.SavedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm}"
-                    + (found == null ? "" : $"\nHas: {found}") + $"##m{glam.Id}";
-                if (ImGui.Selectable(label, glam.Id == selectedId && draft == null))
+                if (Ui.ListCard($"m{glam.Id}", glam.Name, $"{glam.Pieces.Count} pieces · {glam.SavedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm}",
+                        found == null ? null : $"Has: {found}", glam.Id == selectedId && draft == null, glam.Favorite))
                 {
                     selectedId = glam.Id;
                     draft = null;
                 }
-
-                if (glam.Favorite)
-                    Ui.StarOnRow();
             }
         }
 
@@ -273,6 +272,8 @@ internal sealed unsafe class MyGlamsView(Plugin plugin)
             ImGui.SameLine();
             if (ImGui.SmallButton($"Market board##mb{id}"))
                 status = Plugin.Commands.ProcessCommand($"/pmb {piece.ItemId}") ? "" : "The Market board plugin (/pmb) is not installed or not enabled.";
+            shops.Button(piece.ItemId, id);
+            Ui.GetIt(plugin.Sources, piece.ItemId);
             ImGui.EndGroup();
         });
     }

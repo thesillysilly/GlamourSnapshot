@@ -53,6 +53,37 @@ internal static class Ui
 
     private static Vector4 With(Vector4 c, float alpha) => c with { W = alpha };
 
+    /// <summary>A close button for a side panel: a cross and the word Close, drawn without relying on any font symbol.</summary>
+    public static bool CloseButton(string id)
+    {
+        var pressed = ImGui.Button($"      Close##{id}");
+        var min = ImGui.GetItemRectMin();
+        var max = ImGui.GetItemRectMax();
+        var drawList = ImGui.GetWindowDrawList();
+        var colour = ImGui.GetColorU32(ImGuiCol.Text);
+        var x = min.X + 14 * S;
+        var y = (min.Y + max.Y) / 2;
+        var half = 4 * S;
+        drawList.AddLine(new Vector2(x - half, y - half), new Vector2(x + half, y + half), colour, 2 * S);
+        drawList.AddLine(new Vector2(x - half, y + half), new Vector2(x + half, y - half), colour, 2 * S);
+        return pressed;
+    }
+
+    /// <summary>A muted "Get it: ..." line with the vendors, craft and Market board for an item, once the index is ready.</summary>
+    public static void GetIt(ItemSources sources, uint itemId)
+    {
+        if (sources.For(itemId) is { } lines)
+        {
+            ImGui.PushStyleColor(ImGuiCol.Text, Muted);
+            ImGui.TextWrapped("Get it: " + string.Join("  |  ", lines));
+            ImGui.PopStyleColor();
+        }
+        else
+        {
+            ImGui.TextDisabled("Looking up where to get it...");
+        }
+    }
+
     /// <summary>A filled five-point star, drawn as a shape so it does not depend on the font.</summary>
     public static void Star(Vector2 centre, float radius, Vector4 colour)
     {
@@ -78,6 +109,49 @@ internal static class Ui
         var max = ImGui.GetItemRectMax();
         Star(new Vector2(max.X - 12 * S, min.Y + 12 * S), 6 * S, Alike);
     }
+
+    /// <summary>A glass card for a list entry: a title, a dimmer line under it, and an optional match line. True when clicked.</summary>
+    public static bool ListCard(string id, string title, string sub, string? match, bool selected, bool favorite)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var pad = new Vector2(10 * S, 7 * S);
+        var line = ImGui.GetTextLineHeight();
+        var lines = match == null ? 2 : 3;
+        var size = new Vector2(ImGui.GetContentRegionAvail().X, lines * line + (lines - 1) * 2 * S + pad.Y * 2);
+        var min = ImGui.GetCursorScreenPos();
+        var max = min + size;
+
+        var clicked = ImGui.InvisibleButton($"##{id}", size);
+        var hovered = ImGui.IsItemHovered();
+
+        var fill = selected ? With(Accent, 0.32f) : new Vector4(1, 1, 1, hovered ? 0.09f : 0.055f);
+        var edge = selected ? With(Accent, 0.75f) : new Vector4(1, 1, 1, 0.09f);
+        dl.AddRectFilled(min, max, ImGui.GetColorU32(fill), 8 * S);
+        dl.AddRect(min, max, ImGui.GetColorU32(edge), 8 * S);
+
+        var right = favorite ? 22 * S : 0;
+        dl.PushClipRect(min, new Vector2(max.X - pad.X - right, max.Y), true);
+        var at = min + pad;
+        dl.AddText(at, ImGui.GetColorU32(ImGuiCol.Text), title);
+        at.Y += line + 2 * S;
+        dl.AddText(at, ImGui.GetColorU32(ImGuiCol.TextDisabled), sub);
+        if (match != null)
+        {
+            at.Y += line + 2 * S;
+            dl.AddText(at, ImGui.GetColorU32(Accent), match);
+        }
+
+        dl.PopClipRect();
+        if (favorite)
+            Star(new Vector2(max.X - 13 * S, min.Y + 13 * S), 6 * S, Alike);
+
+        ImGui.Dummy(new Vector2(0, 0));
+        ImGui.SetCursorScreenPos(new Vector2(min.X, max.Y + 4 * S));
+        return clicked;
+    }
+
+    /// <summary>Width left inside the card being drawn, from the cursor to its padded right edge.</summary>
+    public static float CardWidth() => MathF.Max(40 * S, cardRight - ImGui.GetCursorScreenPos().X);
 
     /// <summary>Runs the content inside a softly shaded rounded card.</summary>
     public static void Card(Action content)

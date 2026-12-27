@@ -28,6 +28,7 @@ Everything you save stays on your computer. The only thing that goes online is f
 - Items grouped by slot, with filters. Add by name or ID, from the clipboard, or by right-clicking an item in your
   inventory, the Market board, a recipe, the Fitting room or the Examine window.
 - **Where to get it:** vendors with their price, the craft that makes it, and the Market board.
+- **Shops:** a side panel listing every shop that sells the item, with the NPC, where it stands, the cost, a map link and a teleport button.
 - **Used in:** a side panel that shows which saved glams and outfits use an item.
 - A warning when an item is already in your glamour dresser or armoire.
 - **Red dots** on wish list items in the dungeon loot window (on each item's icon), the Market board and vendor windows,
@@ -64,20 +65,24 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and XIVLaunche
 libraries exist on your machine.
 
 ```
-dotnet build GlamourSnapshot.csproj -c Release
+dotnet build GlamourSnapshot/GlamourSnapshot.csproj -c Release
 ```
 
-Add the resulting `GlamourSnapshot.dll` (under `bin/`) as a dev plugin location, as in the install steps.
+Add the resulting `GlamourSnapshot.dll` (under `GlamourSnapshot/bin/`) as a dev plugin location, as in the install steps.
 
 ### Project layout
 
 ```
-GlamourSnapshot.csproj   project file (Dalamud.NET.Sdk)
-GlamourSnapshot.json     plugin manifest
-Plugin.cs                entry point, commands, right-click menu
-Windows/                 the main window and its tabs, and the shared look (Ui)
-Data/                    database, models, share codes, export and import, Eorzea collection fetching
-Game/                    everything that reads or drives the game: items, ownership, markers, Fitting room, photos
+README.md, CHANGELOG.md         the only files at the root
+GlamourSnapshot/
+  GlamourSnapshot.sln           solution
+  GlamourSnapshot.csproj        project file (Dalamud.NET.Sdk)
+  GlamourSnapshot.json          plugin manifest
+  Plugin.cs                     entry point, commands, right-click menu
+  Windows/                      the main window and its tabs, and the shared look (Ui)
+  Data/                         database, models, share codes, export and import, Eorzea collection fetching
+  Game/                         everything that reads or drives the game: items, ownership, markers, Fitting room, photos
+  .gitignore, .gitattributes, .editorconfig
 ```
 
 ## Data and privacy
@@ -100,6 +105,6 @@ Back up that folder, or use the export buttons on the Settings tab, to keep your
 - The game's data does not say which duty drops an item, so "Where to get it" lists vendors, crafts and the Market board only.
 - A Dalamud API bump will need a rebuild.
 
-## Changelog
+## Changelog and versions
 
-See [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md](CHANGELOG.md). Versions are `major.minor.patch`: a major number for big updates, a minor number for new small features, and the last number for bug fixes.

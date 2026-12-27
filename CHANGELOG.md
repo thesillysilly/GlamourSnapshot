@@ -1,7 +1,68 @@
 # Changelog
 
 All notable changes to Glamour Snapshot. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and the project uses [Semantic Versioning](https://semver.org/).
+and the project uses [Semantic Versioning](https://semver.org/): a major number for big updates, a minor number for new small features, and the last number for bug fixes.
+
+## [1.5.0] - 2026-12-27
+
+### Changed
+- The lists on the left of Snapped glams, Eorzea collection and My glams are drawn as glass cards, with the selected one tinted purple.
+
+### Fixed
+- The Shops panel's button column is sized to its buttons, so Map link is no longer cut off.
+
+## [1.4.0] - 2026-12-27
+
+### Changed
+- The Shops panel draws each shop as a glass card with its details on one line, like the piece rows in every tab.
+- Empty slots in a snapped glam are drawn as cards too, so every row in the plugin looks the same.
+
+## [1.3.5] - 2026-12-27
+
+### Fixed
+- Shops are now found the way Allagan Tools finds them: fate shops, Grand Company seal shops, shops reached through scripts (every script argument is checked), shop menus, and bundled exchanges.
+- NPC positions for zones with several map layers are read from the right layer.
+- Exchange prices that cost a single item, or items with an unreadable count, now show the item name instead of "Exchange".
+
+## [1.3.4] - 2026-12-27
+
+### Fixed
+- NPCs added in recent patches, such as Mewazunte in Tuliyollal, showed "Unknown" as their location because the game's Level table does not list them. Their position is now read from the zone layout files.
+
+## [1.3.3] - 2026-12-27
+
+### Changed
+- The project now lives in a `GlamourSnapshot/` folder. The README and changelog stay at the root.
+
+### Fixed
+- Bundled exchange shops are now credited to the NPC that runs them, so the vendor no longer shows as "Exchange" and the inner shop no longer shows with no NPC.
+- NPCs that exist under several ids no longer lose their location.
+- Currency names are also read from the tomestone table, and shops no NPC runs are hidden when a real vendor exists.
+
+## [1.3.2] - 2026-12-27
+
+### Fixed
+- Exchange shop items were dropped when the plugin could not read the price, so some vendors (for example the job gear exchange) never showed. They now always show, with the price or "Exchange" when it is unknown.
+
+## [1.3.1] - 2026-12-27
+
+### Fixed
+- The Shops panel missed shops that an NPC reaches through a bundled exchange menu, a "which shop?" menu or a script, so it showed fewer shops than Allagan Tools and no NPC or location for them. Those are now followed, and Free Company credit shops are included.
+
+## [1.3.0] - 2026-12-27
+
+### Added
+- The **Shops** button and its sliding panel now also appear on every piece in Snapped glams, Eorzea collection and My glams, so all rows have the same buttons.
+
+## [1.2.0] - 2026-12-27
+
+### Added
+- **Shops** button on each wish list card. It slides in a panel with every shop that sells the item: shop, NPC, location, cost, and **Teleport** (to the closest aetheryte you have unlocked in that zone) and **Map link** buttons.
+
+## [1.1.0] - 2026-12-27
+
+### Added
+- The "Get it" line (vendors, craft, Market board) now also shows on every piece in Snapped glams, Eorzea collection and My glams.
 
 ## [1.0.0] - 2026-12-27
 

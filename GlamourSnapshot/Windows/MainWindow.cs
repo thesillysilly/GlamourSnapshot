@@ -23,12 +23,14 @@ public sealed class MainWindow : Window
     private int selectedId;
     private readonly WishlistView wishlist;
     private readonly CollectionView collection;
+    private readonly ShopsPanel shops;
 
     public MainWindow(Plugin plugin)
         : base("Glamour Snapshot###GlamourSnapshot")
     {
         this.plugin = plugin;
         collection = new CollectionView(plugin);
+        shops = new ShopsPanel(plugin);
         dataExport = new DataExport(plugin);
         wishlist = new WishlistView(plugin, SelectOnly, DrawDetail, collection.DrawSelected);
         Size = new Vector2(820, 560);
@@ -149,7 +151,7 @@ public sealed class MainWindow : Window
 
         if (ImGui.BeginTabItem("Snapped glams"))
         {
-            DrawSnapshots();
+            shops.Draw(DrawSnapshots);
             ImGui.EndTabItem();
         }
 
@@ -202,12 +204,9 @@ public sealed class MainWindow : Window
             foreach (var s in shown)
             {
                 var found = search.Length == 0 ? null : s.Pieces.FirstOrDefault(p => p.Name.Contains(search, StringComparison.OrdinalIgnoreCase))?.Name;
-                var label = $"{s.CharacterName}\n{s.World}  {s.CapturedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm}"
-                    + (found == null ? "" : $"\nHas: {found}") + $"##{s.Id}";
-                if (ImGui.Selectable(label, s.Id == selectedId))
+                if (Ui.ListCard($"s{s.Id}", s.CharacterName, $"{s.World} · {s.CapturedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm}",
+                        found == null ? null : $"Has: {found}", s.Id == selectedId, s.Favorite))
                     Select(s.Id);
-                if (s.Favorite)
-                    Ui.StarOnRow();
             }
         }
 
@@ -395,6 +394,7 @@ public sealed class MainWindow : Window
                         ? ""
                         : "The Market board plugin (/pmb) is not installed or not enabled.";
                 Tooltip($"Opens {matches[0].Name} in the Market board plugin (/pmb).");
+                shops.Button(matches[0].ItemId, $"s{slot}");
                 ImGui.SameLine();
                 var listed = plugin.Database.Wishes().Any(w => w.ItemId == matches[0].ItemId);
                 ImGui.BeginDisabled(listed);
@@ -402,16 +402,14 @@ public sealed class MainWindow : Window
                     status = plugin.Database.AddWish(matches[0].ItemId) ? $"Added {matches[0].Name} to your wish list." : "";
                 ImGui.EndDisabled();
                 Tooltip("Adds this item to your wish list.");
+                Ui.GetIt(plugin.Sources, matches[0].ItemId);
             }
         }
 
         ImGui.EndGroup();
         }
 
-        if (piece == null)
-            Body();
-        else
-            Ui.Card(Body);
+        Ui.Card(Body);
     }
 
     private void DrawDye(byte id) => Ui.Dye(plugin.Resolver.Dye(id));

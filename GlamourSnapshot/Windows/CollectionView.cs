@@ -62,6 +62,7 @@ public sealed class CollectionView : IDisposable
     public CollectionView(Plugin plugin)
     {
         this.plugin = plugin;
+        shops = new ShopsPanel(plugin);
         // Redirects are followed by hand below so they can never leave the site.
         http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
         {
@@ -81,7 +82,11 @@ public sealed class CollectionView : IDisposable
         cancel.Dispose();
     }
 
-    public void Draw()
+    private readonly ShopsPanel shops;
+
+    public void Draw() => shops.Draw(DrawContent);
+
+    private void DrawContent()
     {
         WatchClipboard();
         DrawTop();
@@ -101,12 +106,9 @@ public sealed class CollectionView : IDisposable
             foreach (var glam in shown)
             {
                 var found = search.Length == 0 ? null : glam.Pieces.FirstOrDefault(p => p.Name.Contains(search, StringComparison.OrdinalIgnoreCase))?.Name;
-                var label = $"{glam.Title}\n{glam.Author}  {glam.ImportedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm}"
-                    + (found == null ? "" : $"\nHas: {found}") + $"##i{glam.Id}";
-                if (ImGui.Selectable(label, glam.Id == selectedId))
+                if (Ui.ListCard($"i{glam.Id}", glam.Title, $"{glam.Author} · {glam.ImportedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm}",
+                        found == null ? null : $"Has: {found}", glam.Id == selectedId, glam.Favorite))
                     selectedId = glam.Id;
-                if (glam.Favorite)
-                    Ui.StarOnRow();
             }
         }
 
@@ -342,12 +344,14 @@ public sealed class CollectionView : IDisposable
                 }
 
                 Tooltip($"Opens {row.Item.Name} in the Market board plugin (/pmb).");
+                shops.Button(row.Item.ItemId, id);
                 ImGui.SameLine();
                 var listed = plugin.Database.Wishes().Any(w => w.ItemId == row.Item.ItemId);
                 ImGui.BeginDisabled(listed);
                 if (ImGui.SmallButton($"{(listed ? "On wish list" : "Wish list")}##wish{id}"))
                     plugin.Database.AddWish(row.Item.ItemId);
                 ImGui.EndDisabled();
+                Ui.GetIt(plugin.Sources, row.Item.ItemId);
             }
 
             ImGui.EndGroup();

@@ -21,6 +21,7 @@ public sealed class WishlistView(
     private int filterGroup = -1; // -1 = every slot
     private string status = "";
     private bool byGlam;
+    private bool showShops; // the panel lists shops instead of glams
     private float anim; // 0 = panel closed, 1 = panel open; moves toward the chosen state
     private uint selItem;
     private SetRef? selSet;
@@ -205,23 +206,11 @@ public sealed class WishlistView(
         return usedIndex.TryGetValue(itemName.Trim(), out var found) ? found : [];
     }
 
-    /// <summary>A close button for the panel: a cross and the word Close, drawn without relying on any font symbol.</summary>
     private void DrawClose()
     {
-        var scale = ImGuiHelpers.GlobalScale;
-        if (ImGui.Button("      Close##panelclose"))
+        if (Ui.CloseButton("panelclose"))
             byGlam = false;
         Tooltip("Closes this panel.");
-
-        var min = ImGui.GetItemRectMin();
-        var max = ImGui.GetItemRectMax();
-        var drawList = ImGui.GetWindowDrawList();
-        var colour = ImGui.GetColorU32(ImGuiCol.Text);
-        var x = min.X + 14 * scale;
-        var y = (min.Y + max.Y) / 2;
-        var half = 4 * scale;
-        drawList.AddLine(new Vector2(x - half, y - half), new Vector2(x + half, y + half), colour, 2 * scale);
-        drawList.AddLine(new Vector2(x - half, y + half), new Vector2(x + half, y - half), colour, 2 * scale);
     }
 
     /// <summary>
@@ -263,6 +252,12 @@ public sealed class WishlistView(
         if (status.Length > 0)
             ImGui.TextWrapped(status);
 
+        if (showShops)
+        {
+            DrawShops(sel);
+            return;
+        }
+
         var users = UsedIn(sel.Name);
         if (users.Count == 0)
             selSet = null;
@@ -302,6 +297,8 @@ public sealed class WishlistView(
 
         ImGui.EndChild();
     }
+
+    private void DrawShops(GearInfo sel) => ShopsPanel.DrawTable(plugin, sel.ItemId, text => status = text);
 
     private void DrawFilters()
     {
@@ -363,11 +360,26 @@ public sealed class WishlistView(
                 status = Plugin.Commands.ProcessCommand($"/pmb {item.ItemId}") ? "" : "The Market board plugin (/pmb) is not installed or not enabled.";
             Tooltip($"Opens {item.Name} in the Market board plugin (/pmb).");
             ImGui.SameLine();
+            var sellers = plugin.Sources.Shops(item.ItemId);
+            ImGui.BeginDisabled(sellers is not { Count: > 0 });
+            if (ImGui.SmallButton($"Shops ({(sellers == null ? "..." : sellers.Count.ToString())})##shops{item.ItemId}"))
+            {
+                byGlam = true;
+                showShops = true;
+                selItem = item.ItemId;
+            }
+
+            ImGui.EndDisabled();
+            Tooltip(sellers == null
+                ? "Looking up shops..."
+                : sellers.Count == 0 ? "No shop sells this item." : "Lists the shops that sell this item, with a map link and teleport.");
+            ImGui.SameLine();
             var users = UsedIn(item.Name);
             ImGui.BeginDisabled(users.Count == 0);
             if (ImGui.SmallButton($"Used in ({users.Count})##used{item.ItemId}"))
             {
                 byGlam = true;
+                showShops = false;
                 selItem = item.ItemId;
                 selSet = null;
             }
@@ -384,14 +396,7 @@ public sealed class WishlistView(
                 status = $"Removed {item.Name}.";
             }
 
-            if (plugin.Sources.For(item.ItemId) is { } sources)
-            {
-                ImGui.PushStyleColor(ImGuiCol.Text, Ui.Muted);
-                ImGui.TextWrapped("Get it: " + string.Join("  |  ", sources));
-                ImGui.PopStyleColor();
-            }
-            else
-                ImGui.TextDisabled("Looking up where to get it...");
+            Ui.GetIt(plugin.Sources, item.ItemId);
 
             // Already stored in the Glamour Dresser or Armoire: it only needs to stay on the list if you want it again.
             var stored = plugin.Ownership.Where(item.ItemId) & (Place.Dresser | Place.Armoire);
