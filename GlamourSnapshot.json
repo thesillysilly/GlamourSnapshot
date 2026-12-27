@@ -1,0 +1,7 @@
+{
+  "Author": "You",
+  "Name": "Glamour Snapshot",
+  "Punchline": "Save other players' glamours to a local database.",
+  "Description": "Right-click a player and choose 'Save glamour'. Browse saved looks, item names and dyes with /glamsnap.",
+  "Tags": [ "glamour", "appearance" ]
+}
