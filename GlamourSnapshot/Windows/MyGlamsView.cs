@@ -520,6 +520,14 @@ internal sealed unsafe class MyGlamsView(Plugin plugin)
         _ => source,
     };
 
+    /// <summary>Selects a glam and switches to this tab.</summary>
+    public void Show(int id)
+    {
+        selectedId = id;
+        draft = null;
+        OpenRequested = true;
+    }
+
     /// <summary>Set when a glam was just copied here, so the window can switch to this tab once.</summary>
     public bool OpenRequested { get; set; }
 

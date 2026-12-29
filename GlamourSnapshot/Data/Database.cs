@@ -51,6 +51,10 @@ public sealed class Database : IDisposable
         db.Execute("CREATE TABLE IF NOT EXISTS favorites (Kind integer not null, Id integer not null, primary key (Kind, Id))");
         db.Execute("CREATE TABLE IF NOT EXISTS settings (Key varchar primary key not null, Value varchar)");
         db.Execute("CREATE TABLE IF NOT EXISTS ownership_cache (Place integer primary key not null, SavedTicks bigint, ItemIds varchar)");
+
+        // Flags from other plugins used to share kind 2 with My glams. Those that have a saved source name move to kind 3.
+        db.Execute("UPDATE flagged SET Kind = 3 WHERE Kind = 2 AND Id IN " +
+            "(SELECT CAST(substr(Key, 20) AS integer) FROM settings WHERE Key LIKE 'external-flag-name-%' AND Value <> '')");
     }
 
     /// <summary>Newest first.</summary>
@@ -198,7 +202,14 @@ public sealed class Database : IDisposable
             return Flags().Count(f => f.Kind == kind && f.Id == id);
     }
 
-    /// <summary>The ids that have flags of the given kind (kind 2 = flags set by other plugins).</summary>
+    /// <summary>The items flagged for one glam or source.</summary>
+    public List<uint> FlagItemIds(int kind, int id)
+    {
+        lock (gate)
+            return Flags().Where(f => f.Kind == kind && f.Id == id).Select(f => f.ItemId).ToList();
+    }
+
+    /// <summary>The ids that have flags of the given kind (0 snapped glam, 1 Eorzea outfit, 2 My glam, 3 set by another plugin).</summary>
     public List<int> FlagIds(int kind)
     {
         lock (gate)

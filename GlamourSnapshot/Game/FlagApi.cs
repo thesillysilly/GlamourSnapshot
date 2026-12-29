@@ -17,8 +17,8 @@ namespace GlamourSnapshot;
 /// </summary>
 internal sealed class FlagApi : IDisposable
 {
-    /// <summary>Flag kind for items flagged by other plugins (0 = snapped glam, 1 = Eorzea Collection outfit).</summary>
-    public const int ExternalKind = 2;
+    /// <summary>Flag kind for items flagged by other plugins (0 = snapped glam, 1 = Eorzea Collection outfit, 2 = My glam).</summary>
+    public const int ExternalKind = 3;
     public const int Version = 1;
 
     private const string NameKeyPrefix = "external-flag-name-";

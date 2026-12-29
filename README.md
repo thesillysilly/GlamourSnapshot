@@ -35,7 +35,7 @@ Everything you save stays on your computer. The only thing that goes online is f
   and on coffers that can hold one. Hovering a coffer lists the wish list items it can hold and the jobs to open it on.
 - An optional chat line when a wish list item, or a coffer that can hold one, is in the loot window.
 - Other plugins can flag items with the same red dot, for example BiS Tracker for the BiS gear you still need.
-  Settings lists what they flagged, with a Clear button.
+  The Flagged tab lists everything that is flagged, from glams and from other plugins, with a Stop flagging button for each.
 
 **Ownership**
 - Every piece shows whether you own it: worn, bags, armoury chest, saddlebag, glamour dresser, armoire, glamour plate or
@@ -99,7 +99,7 @@ Other plugins can flag items with the wish list's red dot through Dalamud IPC. I
 | `GlamourSnapshot.ClearFlags.V1` | `Action<string>` | Clears a source's flags. |
 
 Use a source name that stays the same between runs, for example `BisTracker:RPR:<set id>`. Flags are kept in the database
-under their own kind, apart from glam flags, and stay until the source clears them or you press Clear in Settings.
+under their own kind, apart from glam flags, and stay until the source clears them or you press Stop flagging in the Flagged tab.
 
 ## Data and privacy
 

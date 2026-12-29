@@ -24,6 +24,8 @@ public sealed class MainWindow : Window
     private readonly WishlistView wishlist;
     private readonly CollectionView collection;
     private readonly ShopsPanel shops;
+    private readonly FlaggedView flagged;
+    private string? requestedTab;
 
     public MainWindow(Plugin plugin)
         : base("Glamour Snapshot###GlamourSnapshot")
@@ -31,6 +33,7 @@ public sealed class MainWindow : Window
         this.plugin = plugin;
         collection = new CollectionView(plugin);
         shops = new ShopsPanel(plugin);
+        flagged = new FlaggedView(plugin, OpenFlagged);
         dataExport = new DataExport(plugin);
         wishlist = new WishlistView(plugin, SelectOnly, DrawDetail, collection.DrawSelected);
         Size = new Vector2(820, 560);
@@ -62,6 +65,25 @@ public sealed class MainWindow : Window
         else
             collection.Show(id);
     }
+
+    /// <summary>Opens a flagged glam in its own tab. Kind 0 is a snapped glam, 1 an Eorzea outfit, 2 one of My glams.</summary>
+    private void OpenFlagged(int kind, int id)
+    {
+        if (kind == 0)
+        {
+            Select(id);
+            requestedTab = "Snapped glams";
+        }
+        else if (kind == 1)
+        {
+            collection.Show(id);
+            requestedTab = "Eorzea collection";
+        }
+        else if (kind == 2)
+            plugin.MyGlams.Show(id);
+    }
+
+    private ImGuiTabItemFlags TabFlags(string name) => requestedTab == name ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None;
 
     public void Select(int id)
     {
@@ -99,23 +121,6 @@ public sealed class MainWindow : Window
         var vendors = plugin.Markers.Vendors;
         if (ImGui.Checkbox("Vendors", ref vendors))
             plugin.Markers.Vendors = vendors;
-
-        // Items other plugins (for example BiS Tracker) asked us to flag, through the FlagApi.
-        var external = plugin.FlagApi.Sources();
-        if (external.Count > 0)
-        {
-            ImGui.Spacing();
-            ImGui.TextDisabled("Flagged by other plugins");
-            foreach (var (id, name, count) in external)
-            {
-                ImGui.PushID(id);
-                ImGui.TextUnformatted($"{name}  ({count} item{(count == 1 ? "" : "s")})");
-                ImGui.SameLine();
-                if (ImGui.SmallButton("Clear"))
-                    plugin.FlagApi.Clear(id);
-                ImGui.PopID();
-            }
-        }
 
         ImGui.Spacing();
         ImGui.TextColored(Ui.Accent, "Reminders");
@@ -166,13 +171,13 @@ public sealed class MainWindow : Window
         if (!ImGui.BeginTabBar("##tabs"))
             return;
 
-        if (ImGui.BeginTabItem("Snapped glams"))
+        if (ImGui.BeginTabItem("Snapped glams", TabFlags("Snapped glams")))
         {
             shops.Draw(DrawSnapshots);
             ImGui.EndTabItem();
         }
 
-        if (ImGui.BeginTabItem("Eorzea collection"))
+        if (ImGui.BeginTabItem("Eorzea collection", TabFlags("Eorzea collection")))
         {
             collection.Draw();
             ImGui.EndTabItem();
@@ -192,6 +197,12 @@ public sealed class MainWindow : Window
             ImGui.EndTabItem();
         }
 
+        if (ImGui.BeginTabItem("Flagged"))
+        {
+            flagged.Draw();
+            ImGui.EndTabItem();
+        }
+
         if (ImGui.BeginTabItem("Settings"))
         {
             DrawSettings();
@@ -199,6 +210,7 @@ public sealed class MainWindow : Window
         }
 
         ImGui.EndTabBar();
+        requestedTab = null;
     }
 
     private void DrawSnapshots()

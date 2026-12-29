@@ -3,6 +3,14 @@
 All notable changes to Glamour Snapshot. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/): a major number for big updates, a minor number for new small features, and the last number for bug fixes.
 
+## [1.9.0] - 2026-12-29
+
+### Added
+- A Flagged tab that lists every flagged set, from glams in this plugin (snapped glams, Eorzea outfits and My glams) and from other plugins. Each set shows its item count, can show its items, can be opened (glams) and has a Stop flagging button. It replaces the list of other plugins' flags in Settings.
+
+### Fixed
+- Flags set by other plugins shared a kind number with My glams flags, so a flagged glam of yours showed up in Settings as if another plugin had flagged it, and its Clear button cleared the wrong thing. Flags from other plugins now have their own kind, and existing ones are moved on first start.
+
 ## [1.8.0] - 2026-12-29
 
 ### Added
