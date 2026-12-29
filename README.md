@@ -34,6 +34,8 @@ Everything you save stays on your computer. The only thing that goes online is f
 - **Red dots** on wish list items in the dungeon loot window (on each item's icon), the Market board and vendor windows,
   and on coffers that can hold one. Hovering a coffer lists the wish list items it can hold and the jobs to open it on.
 - An optional chat line when a wish list item, or a coffer that can hold one, is in the loot window.
+- Other plugins can flag items with the same red dot, for example BiS Tracker for the BiS gear you still need.
+  Settings lists what they flagged, with a Clear button.
 
 **Ownership**
 - Every piece shows whether you own it: worn, bags, armoury chest, saddlebag, glamour dresser, armoire, glamour plate or
@@ -81,9 +83,23 @@ GlamourSnapshot/
   Plugin.cs                     entry point, commands, right-click menu
   Windows/                      the main window and its tabs, and the shared look (Ui)
   Data/                         database, models, share codes, export and import, Eorzea collection fetching
-  Game/                         everything that reads or drives the game: items, ownership, markers, Fitting room, photos
+  Game/                         everything that reads or drives the game: items, ownership, markers, Fitting room, photos,
+                                and the flag API other plugins use (FlagApi)
   .gitignore, .gitattributes, .editorconfig
 ```
+
+## For other plugins
+
+Other plugins can flag items with the wish list's red dot through Dalamud IPC. It works on your computer only.
+
+| Call | Type | What it does |
+|---|---|---|
+| `GlamourSnapshot.ApiVersion` | `Func<int>` | Returns the API version, currently `1`. |
+| `GlamourSnapshot.SetFlags.V1` | `Func<string, uint[], int>` | Flags the item IDs for a source name, replacing that source's earlier flags. Returns how many are flagged. An empty array clears them. |
+| `GlamourSnapshot.ClearFlags.V1` | `Action<string>` | Clears a source's flags. |
+
+Use a source name that stays the same between runs, for example `BisTracker:RPR:<set id>`. Flags are kept in the database
+under their own kind, apart from glam flags, and stay until the source clears them or you press Clear in Settings.
 
 ## Data and privacy
 

@@ -100,6 +100,23 @@ public sealed class MainWindow : Window
         if (ImGui.Checkbox("Vendors", ref vendors))
             plugin.Markers.Vendors = vendors;
 
+        // Items other plugins (for example BiS Tracker) asked us to flag, through the FlagApi.
+        var external = plugin.FlagApi.Sources();
+        if (external.Count > 0)
+        {
+            ImGui.Spacing();
+            ImGui.TextDisabled("Flagged by other plugins");
+            foreach (var (id, name, count) in external)
+            {
+                ImGui.PushID(id);
+                ImGui.TextUnformatted($"{name}  ({count} item{(count == 1 ? "" : "s")})");
+                ImGui.SameLine();
+                if (ImGui.SmallButton("Clear"))
+                    plugin.FlagApi.Clear(id);
+                ImGui.PopID();
+            }
+        }
+
         ImGui.Spacing();
         ImGui.TextColored(Ui.Accent, "Reminders");
         ImGui.Separator();

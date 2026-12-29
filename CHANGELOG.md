@@ -3,6 +3,12 @@
 All notable changes to Glamour Snapshot. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/): a major number for big updates, a minor number for new small features, and the last number for bug fixes.
 
+## [1.8.0] - 2026-12-29
+
+### Added
+- Other plugins can flag items with the same red dot the wish list uses in the loot window, Market board and vendors. BiS Tracker uses this to flag the BiS items you still need. The IPC calls are `GlamourSnapshot.ApiVersion`, `GlamourSnapshot.SetFlags.V1` and `GlamourSnapshot.ClearFlags.V1`, described in the README.
+- Settings lists what other plugins have flagged, with a Clear button for each.
+
 ## [1.7.0] - 2026-12-27
 
 ### Added

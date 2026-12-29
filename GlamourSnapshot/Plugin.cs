@@ -37,6 +37,7 @@ public sealed class Plugin : IDalamudPlugin
     internal ItemResolver Resolver { get; }
     internal Ownership Ownership { get; }
     internal WishlistMarkers Markers { get; }
+    internal FlagApi FlagApi { get; }
     internal ItemSources Sources { get; } = new();
     internal MyGlamsView MyGlams { get; }
     internal string DataFolder { get; }
@@ -51,6 +52,7 @@ public sealed class Plugin : IDalamudPlugin
         Database = new Database(Path.Combine(folder, "glamours.db"));
         Ownership = new Ownership(Database);
         Markers = new WishlistMarkers(this);
+        FlagApi = new FlagApi(Database);
         Photographer = new Photographer(Database, Path.Combine(folder, "photos"));
         MyGlams = new MyGlamsView(this);
 
@@ -82,6 +84,7 @@ public sealed class Plugin : IDalamudPlugin
         Commands.RemoveHandler(Command);
         windows.RemoveAllWindows();
         mainWindow.Dispose();
+        FlagApi.Dispose();
         Database.Dispose();
     }
 

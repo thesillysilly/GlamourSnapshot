@@ -198,6 +198,13 @@ public sealed class Database : IDisposable
             return Flags().Count(f => f.Kind == kind && f.Id == id);
     }
 
+    /// <summary>The ids that have flags of the given kind (kind 2 = flags set by other plugins).</summary>
+    public List<int> FlagIds(int kind)
+    {
+        lock (gate)
+            return Flags().Where(f => f.Kind == kind).Select(f => f.Id).Distinct().ToList();
+    }
+
     /// <summary>Flags the given items for a glam, or clears them when the list is empty.</summary>
     public void SetFlags(int kind, int id, IEnumerable<uint> items)
     {
